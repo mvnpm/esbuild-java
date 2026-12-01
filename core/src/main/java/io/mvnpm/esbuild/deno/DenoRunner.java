@@ -38,6 +38,13 @@ public class DenoRunner {
 
     public static ScriptLog runDenoScript(Path workDir, Path nodeModules, String scriptContent, long timeoutSeconds)
             throws IOException {
+        return runDenoScript(workDir, nodeModules, scriptContent, timeoutSeconds,
+                BundleOptions.DEFAULT_EXIT_TIMEOUT_MILLIS);
+    }
+
+    public static ScriptLog runDenoScript(Path workDir, Path nodeModules, String scriptContent, long timeoutSeconds,
+            long exitTimeoutMillis)
+            throws IOException {
         final Path denoBinary = getDenoBinary(nodeModules);
 
         final Path scriptFile = prepareScript(workDir, scriptContent);
@@ -46,7 +53,7 @@ public class DenoRunner {
         final Thread destroyHook = new Thread(process::destroyForcibly);
         Runtime.getRuntime().addShutdownHook(destroyHook);
         try {
-            return waitForExit(process, timeoutSeconds);
+            return waitForExit(process, timeoutSeconds, exitTimeoutMillis);
         } finally {
             Runtime.getRuntime().removeShutdownHook(destroyHook);
         }
@@ -77,6 +84,10 @@ public class DenoRunner {
     }
 
     public static ScriptLog waitForExit(Process process, long timeoutSeconds) {
+        return waitForExit(process, timeoutSeconds, BundleOptions.DEFAULT_EXIT_TIMEOUT_MILLIS);
+    }
+
+    public static ScriptLog waitForExit(Process process, long timeoutSeconds, long exitTimeoutMillis) {
         BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
         Future<ScriptLog> future = EXECUTOR.submit(() -> {
@@ -92,7 +103,7 @@ public class DenoRunner {
             return log;
         });
 
-        return scriptLog(process, reader, future, true, timeoutSeconds);
+        return scriptLog(process, reader, future, true, timeoutSeconds, exitTimeoutMillis);
     }
 
     private static void closeQuietly(Closeable closeable) {
@@ -136,17 +147,23 @@ public class DenoRunner {
             return log;
         });
 
-        return scriptLog(process, reader, future, false, timeoutSeconds);
+        return scriptLog(process, reader, future, false, timeoutSeconds, 0);
     }
 
     private static ScriptLog scriptLog(Process process, BufferedReader reader, Future<ScriptLog> future, boolean waitForExit,
-            long timeoutSeconds) {
+            long timeoutSeconds, long exitTimeoutMillis) {
         try {
             ScriptLog log = timeoutSeconds > 0 ? future.get(timeoutSeconds, TimeUnit.SECONDS) : future.get();
             if (waitForExit) {
-                boolean finished = process.waitFor(50, TimeUnit.MILLISECONDS);
-                int exitCode = finished ? process.exitValue() : -1;
-                if (exitCode != 0) {
+                boolean finished = process.waitFor(exitTimeoutMillis, TimeUnit.MILLISECONDS);
+                if (!finished) {
+                    log.logAll();
+                    process.destroyForcibly();
+                    throw new BundlingException(("EsBuild Bundling failed: Deno process did not exit within %d ms "
+                            + "after its output ended (configure it with BundleOptionsBuilder.withExitTimeout(...))")
+                            .formatted(exitTimeoutMillis), log);
+                }
+                if (process.exitValue() != 0) {
                     log.logAll();
                     throw new BundlingException("EsBuild Bundling failed", log);
                 }
