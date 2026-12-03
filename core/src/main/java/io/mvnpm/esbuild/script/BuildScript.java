@@ -38,7 +38,8 @@ public class BuildScript {
     public static ScriptLog build(Path workDir, Path nodeModulesDir, BundleOptions bundleOptions) {
         try {
             final String scriptContent = formatScript(SCRIPT, workDir, bundleOptions);
-            return DenoRunner.runDenoScript(workDir, nodeModulesDir, scriptContent, bundleOptions.timeoutSeconds());
+            return DenoRunner.runDenoScript(workDir, nodeModulesDir, scriptContent, bundleOptions.timeoutSeconds(),
+                    bundleOptions.exitTimeoutMillis());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

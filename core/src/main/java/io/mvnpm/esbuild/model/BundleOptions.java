@@ -10,14 +10,22 @@ public record BundleOptions(
         List<EsBuildPlugin> plugins,
         boolean debugBuild,
         long timeoutSeconds,
+        long exitTimeoutMillis,
         Path workDir,
         Path nodeModulesDir) {
 
     public static final String NODE_MODULES = "node_modules";
 
+    /**
+     * Default time to wait for the Deno process to exit once its output has ended.
+     * The wait returns as soon as the process exits, so this only matters on slow or busy machines.
+     */
+    public static final long DEFAULT_EXIT_TIMEOUT_MILLIS = 30000;
+
     public BundleOptions(BundleOptionsBuilder builder) {
         this(builder.entries, builder.dependencies, builder.esBuildConfig, builder.plugins, builder.debugBuild,
                 builder.timeoutSeconds,
+                builder.exitTimeoutMillis,
                 builder.workDir,
                 builder.nodeModulesDir);
     }
@@ -38,6 +46,7 @@ public record BundleOptions(
                 .withPlugins(plugins)
                 .debugBuild(debugBuild)
                 .withTimeout(timeoutSeconds)
+                .withExitTimeout(exitTimeoutMillis)
                 .withWorkDir(workDir)
                 .withNodeModulesDir(nodeModulesDir);
 
