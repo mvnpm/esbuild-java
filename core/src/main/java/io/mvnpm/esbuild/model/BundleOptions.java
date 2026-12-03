@@ -20,7 +20,7 @@ public record BundleOptions(
      * Default time to wait for the Deno process to exit once its output has ended.
      * The wait returns as soon as the process exits, so this only matters on slow or busy machines.
      */
-    public static final long DEFAULT_EXIT_TIMEOUT_MILLIS = 5000;
+    public static final long DEFAULT_EXIT_TIMEOUT_MILLIS = 30000;
 
     public BundleOptions(BundleOptionsBuilder builder) {
         this(builder.entries, builder.dependencies, builder.esBuildConfig, builder.plugins, builder.debugBuild,
