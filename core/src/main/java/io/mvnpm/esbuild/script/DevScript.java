@@ -192,7 +192,7 @@ public class DevScript implements DevProcess {
                 try (BufferedWriter bufferedWriter = p.outputWriter()) {
                     bufferedWriter.write("CLOSE");
                     bufferedWriter.flush();
-                    final ScriptLog log = DenoRunner.waitForExit(p, 3);
+                    final ScriptLog log = DenoRunner.waitForExit(p, 3, bundleOptions.exitTimeoutMillis());
                     log.logAll();
                 } catch (IOException e) {
                     throw new RuntimeException(e);

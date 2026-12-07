@@ -22,6 +22,8 @@ public class BundleOptionsBuilder {
 
     long timeoutSeconds = 60;
 
+    long exitTimeoutMillis = BundleOptions.DEFAULT_EXIT_TIMEOUT_MILLIS;
+
     Path workDir;
 
     Path nodeModulesDir;
@@ -107,6 +109,18 @@ public class BundleOptionsBuilder {
 
     public BundleOptionsBuilder withTimeout(long timeoutSeconds) {
         this.timeoutSeconds = timeoutSeconds;
+        return this;
+    }
+
+    /**
+     * How long to wait (in milliseconds) for the Deno process to exit after its output has ended,
+     * before the build is considered failed. Defaults to {@link BundleOptions#DEFAULT_EXIT_TIMEOUT_MILLIS}.
+     */
+    public BundleOptionsBuilder withExitTimeout(long exitTimeoutMillis) {
+        if (exitTimeoutMillis < 0) {
+            throw new IllegalArgumentException("exitTimeoutMillis must be >= 0, got: " + exitTimeoutMillis);
+        }
+        this.exitTimeoutMillis = exitTimeoutMillis;
         return this;
     }
 
