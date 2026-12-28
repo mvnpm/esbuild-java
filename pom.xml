@@ -15,6 +15,8 @@
         <module>testing</module>
         <module>plugin-sass/locker</module>
         <module>plugin-sass</module>
+        <module>plugin-react-compiler/locker</module>
+        <module>plugin-react-compiler</module>
         <module>plugin-svelte/locker</module>
         <module>plugin-svelte</module>
         <module>plugin-tailwind</module>
